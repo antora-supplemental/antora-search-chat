@@ -192,3 +192,20 @@ test('search compound has resting elevation shadow', () => {
     /\.valentus-search-chat\[data-placement='dock'\]\s*\{[^}]*box-shadow:\s*none/
   )
 })
+
+test('mobile search dock layers below the mobile nav drawer', () => {
+  const css = fs.readFileSync(
+    path.join(__dirname, '../ui/css/site-search-chat.css'),
+    'utf8'
+  )
+  const code = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  assert.match(code, /--valentus-search-mobile-dock-z:\s*15/)
+  assert.match(
+    code,
+    /@media\s+screen\s+and\s*\(max-width:\s*1023\.5px\)\s*\{[\s\S]*\.valentus-search-chat\[data-placement='dock'\]\s*\{[^}]*z-index:\s*var\(--valentus-search-mobile-dock-z/
+  )
+  assert.match(
+    code,
+    /html\.is-clipped--nav\s+\.valentus-search-chat\[data-placement='dock'\]\s*\{[^}]*z-index:\s*0/
+  )
+})

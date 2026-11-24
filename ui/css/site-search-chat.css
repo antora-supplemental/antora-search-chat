@@ -725,6 +725,8 @@ html.dark-theme .valentus-search-scope-option:focus {
    context and against body-level layers. */
 :root {
   --valentus-search-top-z: 200;
+  /* Below mobile nav drawer (25) and sticky header (30); above article content. */
+  --valentus-search-mobile-dock-z: 15;
 }
 
 .valentus-search-chat .valentus-search-scope-menu:not([hidden]),
@@ -855,6 +857,19 @@ html.dark-theme .valentus-search-scope-option:focus {
 .valentus-search-dock-column > .valentus-search-chat[data-placement='dock'] {
   position: sticky;
   bottom: var(--valentus-search-viewport-bottom-gap);
+}
+
+/* Mobile: keep the sticky search dock below the mobile nav drawer (z-index: 25)
+   and sticky header (30). When the nav drawer is open (html.is-clipped--nav),
+   drop to 0 so even stock Default UI drawers (z-index: 1) paint over the dock. */
+@media screen and (max-width: 1023.5px) {
+  .valentus-search-chat[data-placement='dock'] {
+    z-index: var(--valentus-search-mobile-dock-z, 15);
+  }
+
+  html.is-clipped--nav .valentus-search-chat[data-placement='dock'] {
+    z-index: 0;
+  }
 }
 
 /* Dock: scope menu opens upward above the scope row. */
