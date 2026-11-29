@@ -65,6 +65,8 @@ link:https://github.com/antora-supplemental/antora-search-chat/issues[Report Bug
 link:https://github.com/antora-supplemental/antora-search-chat/issues[Request Feature]
 endif::[]
 
+image::docs/images/search-light.png[Search or Ask results popover in light mode,width=800]
+
 == About The Project
 
 Antora extension that **wraps** https://gitlab.com/antora/antora-lunr-extension[`@antora/lunr-extension`] with a Search / Ask omnibox — not a fork of lunr.

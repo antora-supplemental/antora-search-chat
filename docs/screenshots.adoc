@@ -1,0 +1,12 @@
+= Screenshots
+:description: Real screenshots of antora-search-chat on the Facto stack demo.
+
+Captured from the Facto stack demo with the Search or Ask control open on the query "dark mode".
+
+== Light mode
+
+image::images/search-light.png[Search results popover in light mode,width=800]
+
+== Dark mode
+
+image::images/search-dark.png[Search results popover in dark mode,width=800]
