@@ -13,7 +13,7 @@ const diagrams = [{
 }]
 const tools = {
   mmdc: resolve('node_modules/@mermaid-js/mermaid-cli/src/cli.js'),
-  adapter: resolve('node_modules/@dev-centr/mermaid-svg-css-vars/bin/mermaid-svg-css-vars.js'),
+  adapter: resolve('node_modules/@devcentr/mermaid-svg-css-vars/bin/mermaid-svg-css-vars.js'),
 }
 const temporary = mkdtempSync(join(tmpdir(), 'antora-search-chat-diagrams-'))
 const presets = {
