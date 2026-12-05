@@ -26,6 +26,32 @@ Status:: Phase 1 scaffold (docs + stub UI). Omnibox product target is documented
 
 This package is a *compose* layer: playbook loads lunr, then `antora-search-chat`. Chat never replaces lunr's index build.
 
+Since 0.2 the package replaces only lunr's *results UI*: it swaps the `search-scripts` partial so pages load `js/site-search-engine.js` (which defines `antoraSearch.initSearch`) instead of lunr's `js/search-ui.js`. `lunr.js`, the language pack and the generated `search-index.js` are unchanged. `search_ui: lunr` restores the stock dropdown.
+
+== Results (quick dropdown + full results page)
+
+Ranking tiers (lower wins; Lunr score breaks ties inside a tier, after title coverage):
+
+[cols="1,2,3"]
+|===
+| Tier | Match | Shown in
+
+| 0 | Exact page title / H1 (case, backticks and quotes ignored) | dropdown + results page (Page title matches)
+| 1 | Every query word starts a word of the page title | dropdown + results page (Page title matches)
+| 2 | Exact section heading | dropdown + results page (Section heading matches)
+| 3 | Every query word starts a word of a section heading | dropdown + results page (Section heading matches)
+| 4 | Keyword attribute | results page (Content matches)
+| 5 | Body text only | results page (Content matches)
+|===
+
+Queries run an exact Lunr pass unioned with a trailing-wildcard pass (typeahead: `tg` finds `tgc`), then a contains pass only when both are empty.
+
+Dropdown structure: `.search-result-dropdown-menu[data-valentus-search-engine]` holds three siblings: the scrolling `role=listbox` hit list, the "Hit Enter" footer and the disabled-feature notice. The menu itself does not scroll. Hits are `role=option` rows; the input is a `combobox` with `aria-activedescendant`.
+
+Hit row: key cell (component title, version chip when versioned) | body (breadcrumb from `site-search-crumbs.js`, title, snippet). The breadcrumb is the page's navigation ancestors; heading hits append the page title.
+
+Full results page: generated in `contentClassified` as `search.adoc` (configurable) in the start page's component version, with `:noindex:` so lunr does not index it and a passthrough `<div data-valentus-search-full-results>` mount. Enter navigates to `<page>?q=<query>[&scope=component&component=<name>[&version=<v>]]`. The page re-renders as the visitor edits the query (`history.replaceState`), filters by component and pages in steps of 25.
+
 == Product decisions (omnibox + AI)
 
 === One field, two modes
@@ -209,7 +235,7 @@ Layout owns placement; search-chat owns the control:
 
 * Slot: left nav, above the tree (`.valentus-nav-search`), in a tool band *outside* the 3-col shell.
 * Keep `#search-input` so lunr and any residual layout focus helpers keep working (omnibox may reuse this id for the shared field).
-* One query field. Typing searches; Enter asks. `/` focuses the field.
+* One query field. Typing searches; Enter opens the highlighted hit or the full results page; Ctrl/Cmd+Enter asks. `/` focuses the field.
 * Scope: dropdown on the *row above* the field (`.valentus-search-scope-row`) — static tree *All docs* → *{component}* → *version …*; defaults per <<_default_scope_recommendation>>. It stays visible.
 
 Phase 1 stub note:: The scaffold may still render tabbed Search/Ask panels and navbar placement; stacked scope+input markup is in place for the floating dock. Treat transitional tabs/navbar slot as temporary; product target is bottom dock + scope above input + dual result zones above.
@@ -224,7 +250,7 @@ When focus is *not* in an `input` / `textarea` / `select` / `contenteditable`:
 
 | `/`
 | Focus the query field
-| Keyword search runs as you type. Enter asks.
+| Keyword search runs as you type. Enter opens the full results page; Ctrl/Cmd+Enter asks.
 
 | `?` (Shift+/ )
 | Focus the same field
@@ -271,6 +297,22 @@ Playbook extension object (alongside `require`):
 | `navbar` \| `dock`
 | `navbar` (default) mounts in the top bar. `dock` mounts a sticky bar at the end of the page column, above the footer: rounded outer box with the capability strip, stacked scope-above-input card inside, and scope menu / results / Ask panel opening *upward* above the dock. The bar stays on screen while scrolling and yields its space to the footer at the bottom of the page. Typing searches on keystroke; Enter asks. The results box is hidden until there is something to show.
 
+| `search_ui`
+| `search-chat` \| `lunr`
+| `search-chat` (default) renders results with this package's engine (tiered ranking, breadcrumbs, full results page). `lunr` keeps `@antora/lunr-extension`'s stock dropdown and the pre-0.2 Enter-asks behavior.
+
+| `results_page`
+| boolean \| object
+| Full results page. Default `true`: `ROOT/pages/search.adoc` in the site start page's component version. Object keys: `component`, `version`, `module`, `path` (e.g. `find.adoc`), `title`. `false` turns it off (plain Enter asks again). An author page already at that path is used as is; it needs a `<div data-valentus-search-full-results>` mount.
+
+| `dropdown_limit`
+| integer
+| Strong matches shown in the quick dropdown. Default `8`.
+
+| `snippet_length`
+| integer
+| Characters of context around the first match in snippets. Default `160`.
+
 | `enabled`
 | boolean
 | Antora standard; set `false` to disable without removing the entry.
@@ -285,7 +327,7 @@ Site keys (optional):
 * `site.keys.askEnabled` (playbook `ask_enabled`) — theme-side mirror of Ask-on for plain `#search-input` integrations; Antora exposes camelCase in the UI model.
 * `site.keys.search_chat_backend` — mirror of `backend_url` for UI-only consumers (still no secrets).
 
-Runtime payload (`window.__ADT_SEARCH_CHAT__`) includes `askEnabled`, `backendUrl`, `localAssist`, `defaultTab`, `askPlaceholder`.
+Runtime payload (`window.__ADT_SEARCH_CHAT__`) includes `askEnabled`, `backendUrl`, `localAssist`, `defaultTab`, `askPlaceholder`, `searchUi`, `resultsUrl` and `dropdownLimit`.
 
 === Theme integration (plain `#search-input`)
 

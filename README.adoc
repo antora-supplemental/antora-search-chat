@@ -65,7 +65,7 @@ link:https://github.com/antora-supplemental/antora-search-chat/issues[Report Bug
 link:https://github.com/antora-supplemental/antora-search-chat/issues[Request Feature]
 endif::[]
 
-image::docs/images/search-light.png[Search or Ask results popover in light mode,width=800]
+image::docs/images/search-light.png[Quick search dropdown with title matches in light mode,width=800]
 
 == About The Project
 
@@ -125,7 +125,19 @@ antora:
       # local_assist: false
       # semantic_enabled: false           # semantic level (stacked result zone); engine is a separate track
       # placement: navbar                 # navbar (default) | dock (sticky bar above the footer, results open upward)
+      # results_page: true                # full results page; or { component, version, module, path, title }; false = off
+      # dropdown_limit: 8                 # strong (title / heading) matches shown in the quick dropdown
+      # snippet_length: 160               # characters of context around the first match
+      # search_ui: search-chat            # search-chat (default) | lunr (stock Lunr dropdown, pre-0.2 behavior)
 ----
+
+=== Results
+
+* *Quick dropdown:* shows only strong matches: page titles and section headings that contain every query word. Exact title / H1 matches come first, then title words, then exact headings, then heading words.
+* *Each hit* is a grid row: the component (and version) as its key cell, then the full breadcrumb path, the title and a snippet. Component names are not section headers.
+* *Only the hit list scrolls.* The "Hit Enter" footer and any "not enabled" notice sit below it.
+* *Enter* opens the highlighted hit, or the full results page for the query. Arrow keys move through hits. *Ctrl/Cmd+Enter* asks when Ask is enabled.
+* *Full results page:* generated as `search.adoc` in the start page's component (`:noindex:`, so Lunr skips it). It groups all matches into page title, section heading and content matches, with component filters and paging.
 
 === Theme integration contract
 
@@ -143,7 +155,7 @@ Related (different product):: https://github.com/antora-supplemental/antora-ai-h
 === Placeholder UX
 
 * The query field placeholder is *Search or ask... /*. `/` focuses that field.
-* Typing runs keyword search. Enter asks. There are no Search/Ask mode buttons.
+* Typing runs keyword search. Enter opens the full results page (Ctrl/Cmd+Enter asks). There are no Search/Ask mode buttons.
 * When semantic search is enabled, keyword hits and semantic hits are stacked zones. The results box is hidden until there is something to show.
 
 Optional site key:: `site.keys.askEnabled` — theme mirror if you wire a plain `#search-input` yourself. See ARCHITECTURE.
@@ -163,11 +175,11 @@ Optional site key:: `site.keys.askEnabled` — theme mirror if you wire a plain 
 
 Keyboard (when not typing in a field)::
 
-* `/` — focus the query field (keyword search as you type; Enter asks)
+* `/` — focus the query field (keyword search as you type; Enter opens the full results page, Ctrl/Cmd+Enter asks)
 
 See ARCHITECTURE for the `key === '?'` vs `key === '/' && shiftKey` caveat. `?` focuses the same field.
 
-Phase 1 stub may still show separate Search/Ask panels; scope filters wire into Lunr in a later pass. Product target is the stacked omnibox, optionally as a floating dock.
+The scope selector filters results (All docs, the current component, or one of its versions). Product target is the stacked omnibox, optionally as a floating dock.
 
 === Docs
 

@@ -302,7 +302,13 @@ if (typeof document !== 'undefined') {
     })
 
     syncScopeFace()
-    if (!opts.silent && typeof opts.onChange === 'function') opts.onChange()
+    if (!opts.silent) {
+      if (typeof opts.onChange === 'function') opts.onChange()
+      // The search engine re-runs the open query in the new scope.
+      if (typeof CustomEvent === 'function') {
+        root.dispatchEvent(new CustomEvent('valentus-search-scope-change', { detail: { scope: scope, version: version || '' } }))
+      }
+    }
   }
 
   function syncScopeFace () {
@@ -467,10 +473,14 @@ if (typeof document !== 'undefined') {
 
   if (searchInput) {
     searchInput.addEventListener('input', syncSearchPlaceholder)
-    // Typing drives keyword search (Lunr on keystroke). Enter asks.
-    // A single-line input has no newline, so Enter only asks.
+    // Typing drives keyword search on keystroke. The search engine
+    // (site-search-engine.js, registered first) claims plain Enter: it opens
+    // the active hit or the full results page and calls preventDefault().
+    // Ctrl/Cmd+Enter always asks; plain Enter asks only when nothing claimed it
+    // (stock lunr UI, or results_page: false).
     searchInput.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' || e.shiftKey) return
+      if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return
+      if (e.defaultPrevented && !(e.ctrlKey || e.metaKey)) return
       e.preventDefault()
       submitAskForm()
     })
@@ -512,6 +522,9 @@ if (typeof document !== 'undefined') {
 
   function organizeSearchResults (dd) {
     if (organizingResults || !dd) return
+    // The bundled engine renders its own list, footer and notices (outside the
+    // scrolling list). Only the stock lunr dropdown needs reorganizing.
+    if (dd.hasAttribute('data-valentus-search-engine')) return
     organizingResults = true
     try {
       var dataset = dd.querySelector('.search-result-dataset')

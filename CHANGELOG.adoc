@@ -7,6 +7,21 @@ and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Version
 
 == [Unreleased]
 
+=== Changed
+
+* **Search remake: quick dropdown shows strong matches only.** The package now renders results itself (`ui/js/site-search-engine.js`) instead of `@antora/lunr-extension`'s `search-ui.js`. Lunr still builds `search-index.js`; nothing is forked. The dropdown lists only page-title and section-heading matches (8 by default, `dropdown_limit`).
+* **Ranking:** exact page title / H1 matches always come first, then title-word matches, then exact section headings, then heading-word matches, then keyword and body matches. Searching `tgc` now lists the `tgc` topic page before a changelog heading such as `tgc timeline theming`.
+* **Result layout:** component headers are gone. Each hit is one grid row with the component (and version, when versioned) as its key cell, the full breadcrumb path from the site navigation, the title and a snippet.
+* **Notices outside the list:** only the hit list scrolls. The "Don't see what you were looking for? Hit Enter" footer and the "Semantic search / Chat is not enabled" notice sit below it, outside the scrolling list.
+* **Enter opens the full results page** (or the highlighted hit). Arrow keys move through the hits. Ctrl/Cmd+Enter asks when Ask is enabled. With `results_page: false` (or `search_ui: lunr`), plain Enter asks as before.
+* **Scope selector now filters results:** *All docs*, the current component, or one of its versions.
+
+=== Added
+
+* **Full search results page:** a generated `search.adoc` page (default: `ROOT` module of the site start page's component, `:noindex:` so Lunr skips it) renders all matches grouped into page title, section heading and content matches, with component filters, live re-query and "Show more" paging. Configure with `results_page: { component, version, module, path, title }` or turn it off with `results_page: false`.
+* **`site-search-crumbs.js`:** a site file that maps each page URL to its navigation ancestors, used for result breadcrumbs.
+* **Config keys:** `search_ui` (`search-chat` default, `lunr` keeps the stock Lunr dropdown), `results_page`, `dropdown_limit`, `snippet_length`.
+
 == [0.1.26] - 2026-10-27
 
 === Fixed

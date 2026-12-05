@@ -1,12 +1,20 @@
 = Screenshots
 :description: Real screenshots of antora-search-chat on the Facto stack demo.
 
-Captured from the Facto stack demo with the Search or Ask control open on the query "dark mode".
+Captured from a local build of the Facto stack demo with the query "code".
 
-== Light mode
+== Quick dropdown
 
-image::images/search-light.png[Search results popover in light mode,width=800]
+The dropdown lists only page-title and section-heading matches. Each row shows the component as its key cell, then the breadcrumb path, the title and a snippet. Only the hit list scrolls; the "Hit Enter" footer and the disabled-feature notice sit below it.
 
-== Dark mode
+image::images/search-light.png[Quick search dropdown in light mode,width=800]
 
-image::images/search-dark.png[Search results popover in dark mode,width=800]
+image::images/search-dark.png[Quick search dropdown in dark mode,width=800]
+
+== Full results page
+
+Enter opens the generated results page. Matches are grouped into page title, section heading and content matches, with component filters.
+
+image::images/search-results-page-light.png[Full search results page in light mode,width=800]
+
+image::images/search-results-page-dark.png[Full search results page in dark mode,width=800]

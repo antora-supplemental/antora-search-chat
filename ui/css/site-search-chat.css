@@ -13,6 +13,11 @@
   --valentus-search-ask: #e7f4f3;
   --valentus-search-ask-error: #f7e4e4;
   --valentus-search-hit: #e8f1fb;
+  /* Links, focus rings and the results-page button (7.4:1 on the surface). */
+  --valentus-search-link: #0b5f66;
+  --valentus-search-on-link: #ffffff;
+  /* Secondary text on the hover / active hit fill (keeps >= 6:1 there). */
+  --valentus-search-muted-on-hover: #4a5262;
   /* Gap between sticky dock / floating menus and the viewport bottom edge. */
   --valentus-search-viewport-bottom-gap: 0.75rem;
   /* Resting elevation under the stacked scope + input card (navbar or dock). */
@@ -33,6 +38,9 @@ html.dark-theme {
   --valentus-search-ask: #16323a;
   --valentus-search-ask-error: #281a21;
   --valentus-search-hit: #1d3042;
+  --valentus-search-link: #7fd3da;
+  --valentus-search-on-link: #0b1418;
+  --valentus-search-muted-on-hover: #c3cad6;
   --valentus-search-compound-shadow: var(
     --valentus-shadow-float,
     0 0 0 1px color-mix(in srgb, var(--valentus-ink, #e8ebf0) 6%, transparent),
@@ -765,7 +773,7 @@ html.dark-theme .valentus-search-scope-option:focus {
 /* Lunr inserts an empty .search-result-dropdown-menu before any query.
    Its border paints a stray line until the first search. */
 .valentus-search-chat .search-result-dropdown-menu:empty,
-.valentus-search-chat .search-result-dropdown-menu:not(:has(.search-result-dataset)),
+.valentus-search-chat .search-result-dropdown-menu:not([data-valentus-search-engine]):not(:has(.search-result-dataset)),
 .valentus-search-chat .search-result-dropdown-menu.is-idle {
   display: none !important;
   border: none !important;
@@ -1127,4 +1135,399 @@ html.dark-theme .search-result-dropdown-menu .search-result-document-hit > a {
 html.dark-theme .valentus-search-chat .search-result-highlight,
 html.dark-theme .search-result-dropdown-menu .search-result-highlight {
   color: var(--valentus-search-ink) !important;
+}
+
+/* ——— Search engine (v0.2): quick dropdown + full results page ———
+   The dropdown itself does not scroll. Only the hit list does; the
+   "Hit Enter" footer and the disabled-feature notice sit below the list. */
+.valentus-search-chat .search-result-dropdown-menu[data-valentus-search-engine],
+.valentus-search-chat[data-placement='dock'] > .search-result-dropdown-menu[data-valentus-search-engine] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+}
+
+.valentus-search-results__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--valentus-search-surface);
+}
+
+.valentus-search-results__empty {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--valentus-search-muted);
+}
+
+.valentus-search-results__more {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--valentus-search-rim);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--valentus-search-ink);
+  background: var(--valentus-search-surface);
+}
+
+.valentus-search-chat .valentus-search-feature-hints {
+  flex: 0 0 auto;
+}
+
+.valentus-search-results__more .valentus-search-results__more-link,
+html.dark-theme .valentus-search-results__more .valentus-search-results__more-link,
+.valentus-search-full .valentus-search-full__widen,
+html.dark-theme .valentus-search-full .valentus-search-full__widen {
+  color: var(--valentus-search-link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.valentus-search-results__more .valentus-search-results__kbd,
+html.dark-theme .valentus-search-results__more .valentus-search-results__kbd {
+  display: inline-block;
+  padding: 0 0.3em;
+  border: 1px solid var(--valentus-search-rim);
+  border-radius: 0.25rem;
+  font: inherit;
+  font-size: 0.92em;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--valentus-search-ink);
+  background: var(--valentus-search-chip);
+}
+
+/* One hit: component key cell + body (breadcrumb, title, snippet). */
+.valentus-search-hit {
+  display: grid;
+  grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
+  gap: 0.2rem 0.75rem;
+  align-items: start;
+  padding: 0.5rem 0.75rem;
+  color: var(--valentus-search-ink);
+  text-decoration: none;
+  background: var(--valentus-search-surface);
+}
+
+.valentus-search-hit + .valentus-search-hit {
+  border-top: 1px solid var(--valentus-search-rim);
+}
+
+.valentus-search-hit:hover,
+.valentus-search-hit.is-active {
+  color: var(--valentus-search-ink);
+  background: var(--valentus-search-surface-hover);
+  text-decoration: none;
+}
+
+.valentus-search-hit.is-active {
+  box-shadow: inset 3px 0 0 var(--valentus-search-link);
+}
+
+.valentus-search-hit:hover .valentus-search-hit__key,
+.valentus-search-hit:hover .valentus-search-hit__crumbs,
+.valentus-search-hit:hover .valentus-search-hit__snippet,
+.valentus-search-hit.is-active .valentus-search-hit__key,
+.valentus-search-hit.is-active .valentus-search-hit__crumbs,
+.valentus-search-hit.is-active .valentus-search-hit__snippet {
+  color: var(--valentus-search-muted-on-hover);
+}
+
+.valentus-search-hit:focus-visible {
+  outline: 2px solid var(--valentus-search-link);
+  outline-offset: -2px;
+}
+
+.valentus-search-hit__key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem;
+  min-width: 0;
+  padding-top: 0.1rem;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--valentus-search-muted);
+}
+
+.valentus-search-hit__component {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.valentus-search-hit__version {
+  padding: 0 0.3em;
+  border-radius: 0.25rem;
+  color: var(--valentus-search-muted);
+  background: var(--valentus-search-chip);
+}
+
+.valentus-search-hit__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.valentus-search-hit__crumbs {
+  display: block;
+  overflow: hidden;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--valentus-search-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.valentus-search-hit__sep {
+  margin: 0 0.3em;
+}
+
+.valentus-search-hit__title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--valentus-search-ink);
+}
+
+.valentus-search-hit__snippet {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--valentus-search-muted);
+}
+
+.valentus-search-hit__tier {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--valentus-search-link);
+}
+
+.valentus-search-mark,
+.valentus-search-hit .valentus-search-mark {
+  padding: 0 0.08em;
+  border-radius: 0.15rem;
+  font-weight: 700;
+  color: var(--valentus-search-ink);
+  background: var(--valentus-search-hit);
+}
+
+.valentus-search-hit:hover .valentus-search-mark,
+.valentus-search-hit.is-active .valentus-search-mark {
+  background: transparent;
+  text-decoration: underline;
+}
+
+@media screen and (max-width: 35.99rem) {
+  .valentus-search-hit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ——— Full results page (generated search.adoc, mount div.valentus-search-full) ——— */
+.valentus-search-full {
+  margin-top: 1rem;
+}
+
+.valentus-search-full .valentus-search-full__label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.valentus-search-full .valentus-search-full__field {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 42rem;
+}
+
+.valentus-search-full .valentus-search-full__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--valentus-search-muted);
+  border-radius: 0.45rem;
+  font: inherit;
+  color: var(--valentus-search-ink);
+  background: var(--valentus-search-surface);
+}
+
+.valentus-search-full .valentus-search-full__submit,
+.valentus-search-full .valentus-search-full__more {
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.45rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.valentus-search-full .valentus-search-full__submit {
+  border: 1px solid var(--valentus-search-link);
+  color: var(--valentus-search-on-link);
+  background: var(--valentus-search-link);
+}
+
+.valentus-search-full .valentus-search-full__input:focus-visible,
+.valentus-search-full .valentus-search-full__submit:focus-visible,
+.valentus-search-full .valentus-search-full__more:focus-visible,
+.valentus-search-full .valentus-search-full__facet:focus-visible,
+.valentus-search-full .valentus-search-hit:focus-visible,
+.valentus-search-results__more-link:focus-visible,
+.valentus-search-full .valentus-search-full__widen:focus-visible {
+  outline: 2px solid var(--valentus-search-link);
+  outline-offset: 2px;
+}
+
+.valentus-search-full .valentus-search-full__summary {
+  margin: 0.85rem 0;
+  font-size: 0.9rem;
+}
+
+.valentus-search-full .valentus-search-full__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.valentus-search-full .valentus-search-full__layout.has-facets {
+  grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+}
+
+.valentus-search-full .valentus-search-full__facet-title,
+.valentus-search-full .valentus-search-full__group-title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.valentus-search-full .valentus-search-full__group-count {
+  font-weight: 400;
+  color: var(--valentus-search-muted);
+}
+
+.valentus-search-full .valentus-search-full__facet-list,
+.valentus-search-full .valentus-search-full__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.valentus-search-full .valentus-search-full__facet {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  margin-bottom: 0.2rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.valentus-search-full .valentus-search-full__facet:hover,
+.valentus-search-full .valentus-search-full__facet[aria-pressed='true'] {
+  border-color: var(--valentus-search-rim);
+  color: var(--valentus-search-ink);
+  background: var(--valentus-search-surface-hover);
+}
+
+.valentus-search-full .valentus-search-full__facet[aria-pressed='true'] {
+  font-weight: 600;
+}
+
+.valentus-search-full .valentus-search-full__facet-count {
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.valentus-search-full .valentus-search-full__group {
+  margin-bottom: 1.5rem;
+}
+
+.valentus-search-full .valentus-search-full__list {
+  overflow: hidden;
+  border: 1px solid var(--valentus-search-rim);
+  border-radius: 0.55rem;
+  background: var(--valentus-search-surface);
+}
+
+.valentus-search-full .valentus-search-full__item + .valentus-search-full__item {
+  border-top: 1px solid var(--valentus-search-rim);
+}
+
+.valentus-search-full a.valentus-search-hit,
+.valentus-search-full a.valentus-search-hit:hover,
+.valentus-search-full a.valentus-search-hit:visited {
+  padding: 0.7rem 0.9rem;
+  color: var(--valentus-search-ink);
+  text-decoration: none;
+}
+
+.valentus-search-full a.valentus-search-hit:hover {
+  background: var(--valentus-search-surface-hover);
+}
+
+.valentus-search-full .valentus-search-hit__title {
+  font-size: 1rem;
+  color: var(--valentus-search-link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.valentus-search-full .valentus-search-hit {
+  grid-template-columns: minmax(5rem, 7.5rem) minmax(0, 1fr);
+}
+
+.valentus-search-full .valentus-search-hit__title .valentus-search-mark {
+  color: inherit;
+}
+
+.valentus-search-full .valentus-search-hit__snippet {
+  -webkit-line-clamp: 3;
+  font-size: 0.85rem;
+}
+
+.valentus-search-full .valentus-search-full__more {
+  margin-top: 0.5rem;
+  border: 1px solid var(--valentus-search-rim);
+  color: var(--valentus-search-ink);
+  background: var(--valentus-search-chip);
+}
+
+.valentus-search-full .valentus-search-full__more[hidden] {
+  display: none;
+}
+
+.valentus-search-full .valentus-search-full__notice.valentus-search-feature-hints {
+  margin-top: 1rem;
+  border: 1px solid var(--valentus-search-rim);
+  border-radius: 0.45rem;
+  color: var(--valentus-search-muted);
+  background: var(--valentus-search-chip);
+}
+
+@media screen and (max-width: 47.99rem) {
+  .valentus-search-full .valentus-search-full__layout.has-facets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media screen and (max-width: 35.99rem) {
+  .valentus-search-full .valentus-search-hit {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
