@@ -7,6 +7,17 @@ and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Version
 
 == [Unreleased]
 
+== [0.1.27] - 2026-12-16
+
+=== Fixed
+
+* **Mobile nav drawer stacking:** layer the floating search dock below the mobile nav drawer (`--valentus-search-mobile-dock-z: 15`, dropping to `z-index: 0` when `html.is-clipped--nav` is active) so the search dock no longer paints over open mobile navigation items.
+* **Diagram dev dependencies:** update diagram packages to the `@devcentr` scope.
+
+=== Added
+
+* **Documentation:** real Search or Ask screenshots in `README.adoc`.
+
 == [0.1.26] - 2026-10-27
 
 === Fixed
